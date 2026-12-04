@@ -15,6 +15,18 @@
 
 LSP 세부 로그 위치는 `:lua print(vim.lsp.log.get_filename())`로 확인한다. 플러그인 상태는 `:Lazy`, 도구 설치는 `:Mason`, 저장 포맷은 `:ConformInfo`에서 본다.
 
+## Markdown 코드 블록을 열 때 Treesitter `range` 오류
+
+Neovim 0.12.7에서 Lua 코드 펜스가 있는 Markdown을 열면 `render-markdown.nvim`의 비동기 렌더링과 Treesitter 파싱에서 `attempt to call method 'range' (a nil value)`가 재현됐다. `/usr/bin/nvim`과 `/usr/share/nvim/runtime/lua/vim/treesitter.lua`는 둘 다 Arch의 `neovim 0.12.7-1` 패키지에 속하고, 실제 `VIMRUNTIME`은 `/usr/share/nvim/runtime`이다. Markdown과 Markdown inline 파서는 `tree-sitter-markdown 0.5.3-2` 패키지의 ABI 15 파서다.
+
+`nvim-treesitter` master `cf12346a`의 Markdown injection query는 코드 펜스 언어를 고르기 위해 `#set-lang-from-info-string!` directive를 사용한다. Neovim 0.12에서는 캡처가 `TSNode[]`인데 기존 directive가 단일 `TSNode`로 읽어 오류가 났다. `render-markdown.nvim` 8.15.0, main `d0eec755`는 이 파싱을 요청하는 쪽이다. [nvim-treesitter 이슈 #8618](https://github.com/nvim-treesitter/nvim-treesitter/issues/8618) · [render-markdown.nvim 이슈 #663](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/663)
+
+[플러그인 설정](../nvim/lua/plugins/init.lua)에서 Treesitter 초기화 직후 해당 directive만 다시 등록한다. 캡처의 첫 노드에서 언어 이름을 읽고 기존 파일 유형 검색과 언어 별칭을 사용한다. 고정 리비전과 설치된 파서는 그대로 사용한다. 이후 Treesitter 브랜치나 Markdown 쿼리를 바꿀 때 해당 directive를 여전히 사용하는지 확인한다.
+
+- `pacman -Qo /usr/bin/nvim /usr/share/nvim/runtime/lua/vim/treesitter.lua`와 `:echo $VIMRUNTIME`으로 실제 런타임을 확인한다.
+- `:lua print(vim.inspect(vim.treesitter.query.get_files("markdown", "injections")))`로 실제 injection query 경로를 확인한다. `:checkhealth render-markdown`에서 parser와 플러그인 상태를 확인한다.
+- Lua 코드 펜스가 있는 Markdown 문서를 새 Neovim 프로세스에서 열고 `:lua vim.treesitter.get_parser():parse(true)`를 실행한다. `:messages`에 `range` 오류가 없어야 하고, 코드 강조와 인라인 렌더링이 보여야 한다. 브라우저 미리보기는 `:MarkdownPreview`로 열고 `:MarkdownPreviewStop`으로 닫는다.
+
 ## Typst 컴파일, 미리보기와 PDF
 
 - **템플릿을 찾지 못함.** `~/typst/.typst-root`와 `~/typst/templates/lib.typ`를 확인하고 `typst compile --root "$HOME/typst" "$HOME/typst/test/main.typ"`로 다시 컴파일한다. 편집기와 CLI 진단이 다르면 Tinymist의 LSP 루트도 확인한다.

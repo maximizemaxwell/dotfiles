@@ -24,6 +24,19 @@ return {
     "nvim-treesitter/nvim-treesitter",
     branch = "master",
     build = ":TSUpdate",
+    config = function(_, opts)
+      require("nvim-treesitter.configs").setup(opts)
+
+      -- The master query still uses this directive, but Neovim 0.12 passes lists of nodes.
+      local aliases = { ex = "elixir", pl = "perl", sh = "bash", ts = "typescript", uxn = "uxntal" }
+      vim.treesitter.query.add_directive("set-lang-from-info-string!", function(match, _, source, directive, metadata)
+        local nodes = match[directive[2]]
+        if nodes and nodes[1] then
+          local alias = vim.treesitter.get_node_text(nodes[1], source):lower()
+          metadata["injection.language"] = vim.filetype.match { filename = "a." .. alias } or aliases[alias] or alias
+        end
+      end, { force = true })
+    end,
     opts = {
       ensure_installed = {
         "vim",
