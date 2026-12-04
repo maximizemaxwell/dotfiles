@@ -1,60 +1,61 @@
 -- load defaults i.e lua_lsp
 require("nvchad.configs.lspconfig").defaults()
 
-local lspconfig = require "lspconfig"
-
--- EXAMPLE
-local servers = {
+vim.lsp.enable {
   "html",
   "cssls",
   "gopls",
   "clangd",
-  "tsserver",
+  "ts_ls",
   "basedpyright",
   "eslint",
-  "luau-lsp",
-  "clangd",
+  "luau_lsp",
   "texlab",
+  "julials",
+  "asm_lsp",
+  "docker_compose_language_service",
+  "dockerls",
 }
 
-local nvlsp = require "nvchad.configs.lspconfig"
+vim.lsp.config("asm_lsp", { filetypes = { "asm", "s", "vmasm" } })
+vim.lsp.config("dockerls", {
+  filetypes = { "Dockerfile", "dockerfile" },
+  root_markers = { "Dockerfile" },
+})
 
--- lsps with default config
-for _, lsp in ipairs(servers) do
-  lspconfig[lsp].setup {
-    on_attach = nvlsp.on_attach,
-    on_init = nvlsp.on_init,
-    capabilities = nvlsp.capabilities,
-  }
+if vim.fn.executable "julia-lsp" == 1 then
+  vim.lsp.config("julials", {
+    cmd = function(dispatchers, config)
+      return vim.lsp.rpc.start({ "julia-lsp", config.root_dir or vim.uv.cwd() }, dispatchers)
+    end,
+  })
 end
 
-lspconfig.asm_lsp.setup {
-  cmd = { "asm-lsp" }, -- asm-lsp 명령어
-  filetypes = { "asm", "s" }, -- 어셈블리 파일 유형
-  root_dir = lspconfig.util.root_pattern(".git", vim.fn.getcwd()), -- 프로젝트 루트를 설정
-}
+local solidity = vim.fn.executable "nomicfoundation-solidity-language-server" == 1 and "solidity_ls_nomicfoundation"
+  or "solidity"
+vim.lsp.enable(solidity)
 
-lspconfig.solidity.setup {
-  cmd = { "nomicfoundation-solidity-language-server", "--stdio" },
-  filetypes = { "solidity" },
-  root_dir = lspconfig.util.find_git_ancestor,
-  single_file_support = true,
-}
+vim.lsp.config("tinymist", {
+  root_dir = function(bufnr, on_dir)
+    local path = vim.api.nvim_buf_get_name(bufnr)
+    if path ~= "" then
+      on_dir(require("configs.typst").root(path))
+    end
+  end,
+  -- NvChad's default on_init disables semantic tokens.
+  on_init = function() end,
 
-lspconfig.docker_compose_languageserver.setup {
-  cmd = { "docker-compose-language-server", "--stdio" },
-  filetypes = { "yaml.docker-compose" },
-  root_dir = lspconfig.util.root_pattern "docker-compose.yml",
-}
+  settings = {
+    exportPdf = "onSave",
+    outputPath = "$dir/$name",
 
-lspconfig.dockerls.setup {
-  cmd = { "docker-langserver", "--stdio" },
-  filetypes = { "Dockerfile", "dockerfile" },
-  root_dir = lspconfig.util.root_pattern "Dockerfile",
-}
--- configuring single server, example: typescript
--- lspconfig.ts_ls.setup {
---   on_attach = nvlsp.on_attach,
---   on_init = nvlsp.on_init,
---   capabilities = nvlsp.capabilities,
--- }
+    formatterMode = "typstyle",
+    formatterIndentSize = 2,
+    formatterPrintWidth = 80,
+    formatterProseWrap = "none",
+
+    semanticTokens = "enable",
+  },
+})
+
+vim.lsp.enable "tinymist"

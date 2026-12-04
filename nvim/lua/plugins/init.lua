@@ -8,6 +8,7 @@ return {
   -- These are some examples, uncomment them if you want to see them work!
   {
     "neovim/nvim-lspconfig",
+    event = { "User FilePost", "BufReadPre *.typ", "BufNewFile *.typ" },
     config = function()
       require "configs.lspconfig"
     end,
@@ -21,6 +22,8 @@ return {
 
   {
     "nvim-treesitter/nvim-treesitter",
+    branch = "master",
+    build = ":TSUpdate",
     opts = {
       ensure_installed = {
         "vim",
@@ -34,6 +37,7 @@ return {
         "go",
         "rust",
         "solidity",
+        "typst",
       },
     },
   },
@@ -135,4 +139,28 @@ return {
     },
   },
   -- optional, UI for :JupyniumKernelSelec
+
+  {
+    "iamcco/markdown-preview.nvim",
+    cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
+    build = "cd app && yarn install",
+    init = function()
+      vim.g.mkdp_filetypes = { "markdown" }
+    end,
+    ft = { "markdown" },
+  },
+  {
+    "chomosuke/typst-preview.nvim",
+    ft = "typst",
+    version = "1.*",
+
+    opts = {
+      dependencies_bin = {
+        ["tinymist"] = "tinymist",
+        ["websocat"] = vim.fn.executable "websocat" == 1 and "websocat" or nil,
+      },
+
+      get_root = require("configs.typst").root,
+    },
+  },
 }

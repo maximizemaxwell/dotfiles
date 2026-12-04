@@ -3,7 +3,6 @@ local options = {
     lua = { "stylua" },
     css = { "prettier" },
     html = { "prettier" },
-    yaml = { "prettier" },
     python = { "ruff" },
     cpp = { "clang-format" },
     go = { "gci" },
@@ -13,7 +12,7 @@ local options = {
   format_on_save = {
     --   -- These options will be passed to conform.format()
     timeout_ms = 500,
-    lsp_fallback = true,
+    lsp_format = "fallback",
   },
 }
 

@@ -1,9 +1,10 @@
-**This repo is supposed to used as config by NvChad users!**
+# Neovim 설정
 
-- The main nvchad repo (NvChad/NvChad) is used as a plugin by this repo.
-- So you just import its modules , like `require "nvchad.options" , require "nvchad.mappings"`
-- So you can delete the .git from this repo ( when you clone it locally ) or fork it :)
+이 디렉터리는 NvChad를 플러그인으로 불러오는 사용자 설정이다. `init.lua`에서 NvChad를 로드하고 `nvchad.options`, `nvchad.mappings` 등의 모듈을 사용한다.
 
-# Credits
+- [설치 및 검증](../SETUP.md)
+- [설정 구조와 플러그인](../docs/neovim.md)
+- [키 바인딩](../docs/keybindings.md)
+- [문제 해결](../docs/troubleshooting.md)
 
-1) Lazyvim starter https://github.com/LazyVim/starter as nvchad's starter was inspired by Lazyvim's . It made a lot of things easier!
+NvChad의 초기 설정은 [LazyVim starter](https://github.com/LazyVim/starter)의 영향을 받았다.
