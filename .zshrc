@@ -61,3 +61,4 @@ source ~/max-env/bin/activate
 
 # Load Angular CLI autocompletion.
 source <(ng completion script)
+export PATH="$HOME/.elan/bin:$PATH"
