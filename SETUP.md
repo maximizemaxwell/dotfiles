@@ -59,6 +59,29 @@ Neovim은 첫 시작 시 lazy.nvim을 부트스트랩한다. 다음 명령은 Ne
 
 Lua, TypeScript 등 기존 개발 언어의 도구는 `:Mason`에서 필요한 패키지를 확인한다. 예를 들어 `lua-language-server`, `typescript-language-server`, `docker-compose-language-service`, `dockerfile-language-server`, `clangd`가 있다. 실제 실행 파일과 서버 이름은 [Neovim 구성](docs/neovim.md#lsp와-포맷)에 정리돼 있다.
 
+### Kime 설정 복원
+
+설치된 `kime-git 3.1.1.r29.g0e846e1-1` (`kime --version`은 `3.1.1`)에서 검증했다. 패키지의 기본 설정 예시는 `/usr/share/doc/kime/default_config.yaml`에 있다. 저장소 루트에서 다음을 실행한다.
+
+```sh
+(
+  source_path="$(pwd -P)/kime/config.yaml"
+  case ${XDG_CONFIG_HOME:-} in
+    /*) config_home=$XDG_CONFIG_HOME ;;
+    *)  config_home="$HOME/.config" ;;
+  esac
+  target_path="$config_home/kime/config.yaml"
+  test -f "$source_path" && mkdir -p -- "$config_home/kime" || exit 1
+  if [ "$(readlink -- "$target_path")" != "$source_path" ]; then
+    ln -sT --backup=numbered -- "$source_path" "$target_path" || exit 1
+  fi
+  readlink -- "$target_path"
+)
+kime-check
+```
+
+기존 파일이나 심볼릭 링크는 같은 디렉터리에 `config.yaml.~1~` 같은 번호가 붙은 이름으로 백업된다. 이미 같은 링크가 있으면 그대로 사용한다. 실행 중인 Kime과 입력 모듈이 설정을 다시 읽도록 데스크톱 세션에 다시 로그인한다. [Kime 공식 설정 문서](https://github.com/Riey/kime/blob/develop/docs/CONFIGURATION.ko.md)
+
 ## 3. 설치 검증
 
 ```sh

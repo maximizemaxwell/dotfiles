@@ -32,10 +32,20 @@ Neovim 0.12.7에서 Lua 코드 펜스가 있는 Markdown을 열면 `render-markd
 - **템플릿을 찾지 못함.** `~/typst/.typst-root`와 `~/typst/templates/lib.typ`를 확인하고 `typst compile --root "$HOME/typst" "$HOME/typst/test/main.typ"`로 다시 컴파일한다. 편집기와 CLI 진단이 다르면 Tinymist의 LSP 루트도 확인한다.
 - **수식에서 `unknown variable: hbar`.** 공유 템플릿을 import하고 `#hbar`를 수식 안에서 사용하거나 기본 기호 `planck`를 사용한다. 이 템플릿의 `bra`, `ket`, `braket`도 공유 import로 제공된다.
 - **PDF가 업데이트되지 않음.** `:w`를 실행한 다음 소스 옆 PDF의 수정 시각과 컴파일 진단을 확인한다. 오류가 있으면 먼저 CLI에서 정확한 줄을 확인한다. 미리보기는 저장 전 버퍼도 보지만 자동 PDF는 저장 이벤트를 사용한다.
+- **문서가 예상과 다른 테마로 열림.** `#show: notes`는 다크, `#show: report`와 `#show: slides`는 라이트다. `colors`를 확인하고 직접 지정한 `text(fill: ...)`이나 환경의 `colors` 인수가 있는지 검색한다. 발표의 다크 팔레트에서는 대비를 위해 기본 코드 서식이 단색이다. [팔레트 설정](../../typst/docs/themes.md)
+- **환경 번호나 링크가 예상과 다름.** Notes와 Report에서 장·절 및 `numbering-scope`를 확인한다. 환경 호출 뒤에 라벨을 붙이고 철자와 중복을 확인한다. [번호와 상호 참조](../../typst/docs/mathematical-environments.md#번호와-상호-참조)
+- **Paper에서 인용 또는 전체 폭 그림이 예상과 다름.** `#bibliography(…)`의 파일 경로와 인용 키를 확인한다. 두 단 전체 폭 그림에는 `scope: "parent"`와 `placement: top` 또는 `bottom`을 함께 쓴다. [Paper 문제 해결](../../typst/docs/paper.md#revtex와의-차이-및-문제-해결)
+- **과학 시각화 패키지를 찾지 못함.** 워크스페이스 루트와 Typst 버전을 확인하고, 최초 다운로드에서 DNS 오류가 나면 Universe 연결을 확인한다. 이미 받은 별도 캐시는 `--package-cache-path <경로>`로 지정할 수 있다. [패키지 문제 해결](../../typst/docs/packages/README.md#문제-해결)
 - **미리보기가 시작되지 않음.** 문서에 이름을 지정해 저장하고 `:TypstPreview`를 실행한다. `xdg-open`과 기본 브라우저를 확인한다. `websocat`을 찾지 못하면 시스템 바이너리를 설치하거나 네트워크가 가능한 상태에서 `:TypstPreviewUpdate`를 실행한다. 플러그인 캐시를 기록할 권한도 필요하다.
 - **미리보기의 커서 추적이 보이지 않음.** 컴파일된 본문 텍스트의 가운데로 커서를 옮기고 `:TypstPreviewFollowCursor` 또는 `:TypstPreviewSyncCursor`를 사용한다. 빈 줄과 일부 문법 요소에는 미리보기에서 대응할 위치가 없다. 서버를 중지해도 브라우저 탭은 직접 닫아야 할 수 있다.
 - **Zathura가 PDF를 못 엶.** `command -v zathura`, `pacman -Q zathura zathura-pdf-poppler`, `zathura --version`을 확인한다. 현재 시스템에 설치하려면 로컬 터미널에서 `sudo pacman -S --needed zathura zathura-pdf-poppler`를 실행한다. 이후 Typst에서 `:w`와 `<leader>to`를 순서대로 실행한다.
 - **한글이 깨지거나 글꼴 경고가 발생함.** `typst fonts | rg 'Libertinus|Noto Serif CJK KR'`로 사용 가능한 이름을 확인한다. PDF에 사용된 글꼴은 `pdffonts <file.pdf>`로 확인한다.
+
+## Kime 설정 복구
+
+`kime-check`의 `Loading config path`와 `Config file`을 확인한다. `!Toggle` 값에서 `S-Space`가 알 수 없는 값으로 표시되면 키 이름이 입력 상태 목록에 들어간 것이다. `S-Space`는 `global_hotkeys` 아래의 키로 지정하고 `!Toggle`에는 `Hangul`과 `Latin`을 지정한다.
+
+설치 전 설정으로 되돌리려면 사용자 설정 디렉터리(기본값 `~/.config/kime`, 절대 경로로 지정한 `XDG_CONFIG_HOME`을 쓰면 그 아래의 `kime/`)에서 `ls -l -- config.yaml config.yaml.~*~`로 링크와 백업을 확인한다. 복구할 번호가 1이면 `mv -T -- config.yaml.~1~ config.yaml`을 실행한 뒤 데스크톱 세션에 다시 로그인한다.
 
 ## 복구와 업데이트
 

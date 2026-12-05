@@ -2,6 +2,10 @@
 
 `<leader>`는 Space다. `<LocalLeader>`는 저장소에서 재정의하지 않으므로 기본값인 백슬래시다. 표의 키 이름은 Neovim 표기법을 사용한다.
 
+## Kime
+
+Kime의 한영 전환은 Shift+Space (`S-Space`)다. `global_hotkeys`를 직접 지정하면 설치된 버전의 기본 전역 키 맵을 대체한다. 한글 키, 오른쪽 Alt, Super+Space, Muhenkan, Esc는 Kime에서 한영 상태를 바꾸지 않는다. 한글 상태의 오른쪽 Ctrl, 한자 키, F9는 한자 입력에 사용한다.
+
 ## 사용자 공통 키
 
 | 모드 | 키 | 동작 |
@@ -47,6 +51,12 @@ Typst 버퍼의 Normal 모드에서만 적용된다.
 | `<leader>ts` | `:TypstPreviewStop`으로 실행 중인 미리보기를 중지한다. |
 | `<leader>tf` | 현재 버퍼를 Tinymist 내장 typstyle로 포맷한다. |
 | `<leader>to` | 현재 문서와 같은 이름의 PDF를 Zathura로 연다. |
+
+Paper의 두 단과 단일 칼럼은 문서의 `column-count`로 설정한다. PDF는 같은 `<leader>to`로 열 수 있다. [Paper](../../typst/docs/paper.md)
+
+과학 그림 예제도 같은 Typst 버퍼 키를 사용한다. 처음 가져오는 패키지는 CLI로 한 번 컴파일해 캐시를 준비할 수 있다. [과학 시각화 검증](../../typst/docs/packages/README.md#실행과-검증)
+
+발표를 슬라이드 모드로 미리 보려면 `:TypstPreview slide`를 실행한다. 페이지 팔레트는 Typst 양식의 `colors` 인수로 선택한다. [발표와 테마](../../typst/docs/slides.md)
 
 확인한 설정에서 네 키와 동일한 전역 키는 발견되지 않았다. `:verbose nmap <leader>tp`를 Typst 버퍼와 Lua 버퍼에서 각각 실행하면 출처와 적용 범위를 확인할 수 있다.
 
